@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZedCart — Zambia Multi-Vendor Marketplace</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --brand: #047857;
+      --brand-dark: #065f46;
+      --brand-soft: #d1fae5;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding-bottom: 84px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--brand);
+      color: #fff;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    .brand-title { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    .brand-sub { margin: 2px 0 0; font-size: 0.82rem; opacity: 0.9; }
+    .menu-btn {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+    .nav-drawer {
+      display: none;
+      max-width: 1120px;
+      margin: 10px auto 0;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-drawer.open { display: flex; }
+    .nav-pill {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-pill.active { background: #fff; color: var(--brand-dark); }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    .cat-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 0 6px;
+      scrollbar-width: none;
+    }
+    .cat-row::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .count-label { margin: 8px 0 12px; font-size: 0.88rem; color: var(--muted); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .prod-img, .preview-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #e2e8f0;
+      display: block;
+    }
+    .prod-title { margin: 10px 0 4px; font-size: 1rem; font-weight: 700; }
+    .prod-price { font-size: 1.05rem; font-weight: 700; color: var(--brand-dark); margin-bottom: 4px; }
+    .prod-meta { font-size: 0.85rem; color: var(--muted); }
+    .card-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+    button { font-family: inherit; cursor: pointer; border-radius: 8px; font-weight: 600; }
+    .btn-primary {
+      flex: 1;
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: 9px 12px;
+    }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+    }
+    .btn-warn {
+      background: var(--warn);
+      color: #fff;
+      border: none;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+
+    .info-card {
+      margin-top: 18px;
+      background: var(--brand-soft);
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 16px;
+      color: #064e3b;
+    }
+    .info-card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .info-card ol { margin: 0; padding-left: 18px; }
+    .info-card li { margin-bottom: 6px; }
+
+    .form-grid { display: flex; flex-direction: column; gap: 10px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+    .ok-msg { color: var(--brand-dark); font-size: 0.9rem; font-weight: 600; margin-top: 8px; }
+    .err-msg { color: var(--danger); font-size: 0.9rem; font-weight: 600; margin-top: 8px; }
+
+    .list-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+    .badge.ok { background: var(--brand-soft); color: var(--brand-dark); }
+    .badge.pending { background: #fef3c7; color: #92400e; }
+
+    .checkout-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 18px;
+      z-index: 25;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+    }
+    .checkout-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cart-count { font-weight: 700; font-size: 0.98rem; }
+    .cart-total { font-weight: 700; color: var(--brand-dark); font-size: 0.95rem; }
+    .checkout-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 40;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; align-items: center; justify-content: center; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 480px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-head h3 { margin: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div>
+        <h1 class="brand-title">ZedCart</h1>
+        <p class="brand-sub">Zambia Multi-Vendor Marketplace</p>
+      </div>
+      <button id="menuToggleBtn" class="menu-btn" type="button" aria-label="Menu">☰</button>
+    </div>
+    <nav id="navDrawer" class="nav-drawer">
+      <button class="nav-pill active" data-view="shopView" type="button">Shop</button>
+      <button class="nav-pill" data-view="sellerView" type="button">Sell / Apply</button>
+      <button class="nav-pill" data-view="trackView" type="button">Track Order</button>
+      <button class="nav-pill" data-view="adminView" type="button">Admin</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- SHOP VIEW -->
+    <section id="shopView" class="view active">
+      <input
+        id="searchInput"
+        class="search-box"
+        type="search"
+        placeholder="Search products, cities (Lusaka, Kitwe), or categories..."
+      />
+
+      <div id="categoryRow" class="cat-row">
+        <button class="cat-btn active" data-cat="All" type="button">All</button>
+        <button class="cat-btn" data-cat="Electronics" type="button">Electronics</button>
+        <button class="cat-btn" data-cat="Phones & Accessories" type="button">Phones & Accessories</button>
+        <button class="cat-btn" data-cat="Fashion" type="button">Fashion</button>
+        <button class="cat-btn" data-cat="Home & Living" type="button">Home & Living</button>
+        <button class="cat-btn" data-cat="General" type="button">General</button>
+      </div>
+
+      <div id="itemCountLabel" class="count-label">Showing 0 item(s)</div>
+      <div id="listingsGrid" class="grid"></div>
+
+      <div class="info-card">
+        <h3>How Ordering Works on ZedCart</h3>
+        <ol>
+          <li>Add approved items to your cart and adjust quantities.</li>
+          <li>Tap Checkout to complete your order right on the website using Mobile Money or Card.</li>
+          <li>Receive an instant on-site Order ID and delivery confirmation.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- SELLER APPLICATION & LISTING VIEW -->
+    <section id="sellerView" class="view">
+      <div class="grid">
+        <div class="card">
+          <h3>1. Apply as a Seller</h3>
+          <form id="sellerForm" class="form-grid">
+            <input id="sellerName" type="text" placeholder="Full Name / Shop Name" required />
+            <input id="sellerPhone" type="tel" placeholder="Mobile Money / Phone (+260...)" required />
+            <input id="sellerCity" type="text" placeholder="City (e.g. Lusaka, Kitwe, Ndola)" required />
+            <button class="btn-primary" type="submit">Submit Seller Application</button>
+          </form>
+          <div id="sellerStatus"></div>
+        </div>
+
+        <div class="card">
+          <h3>2. Submit a Product Listing</h3>
+          <form id="listingForm" class="form-grid">
+            <input id="prodSellerId" type="text" placeholder="Approved Seller ID" required />
+            <input id="prodSellerName" type="text" placeholder="Seller Display Name" required />
+            <input id="prodTitle" type="text" placeholder="Product Title" required />
+            <select id="prodCategory">
+              <option value="Electronics">Electronics</option>
+              <option value="Phones & Accessories">Phones & Accessories</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Home & Living">Home & Living</option>
+              <option value="General" selected>General</option>
+            </select>
+            <select id="prodCondition">
+              <option value="New" selected>New</option>
+              <option value="Used - Like New">Used - Like New</option>
+              <option value="Refurbished">Refurbished</option>
+            </select>
+            <input id="prodLocation" type="text" placeholder="Location (e.g. Zambia, Lusaka)" value="Zambia" required />
+            <input id="prodPrice" type="number" step="0.01" min="1" placeholder="Price (ZMW)" required />
+            <input id="prodImageUrl" type="url" placeholder="External Image URL (https://...)" required />
+
+            <div id="imagePreviewBox" style="display: none;">
+              <p class="prod-meta" style="margin: 0 0 6px;">Image Preview:</p>
+              <img id="prodImagePreview" class="preview-img" alt="Listing preview" />
+            </div>
+
+            <button class="btn-primary" type="submit">Submit for Admin Approval</button>
+          </form>
+          <div id="listingStatus"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACK ORDER VIEW -->
+    <section id="trackView" class="view">
+      <div class="card" style="max-width: 520px;">
+        <h3>Track Your ZedCart Order</h3>
+        <p class="prod-meta">Enter your Order ID to check status (`pending_verification`, `payment_confirmed`, `dispatched`, `paid`).</p>
+        <form id="trackForm" class="form-grid">
+          <input id="trackOrderId" type="text" placeholder="Paste Order ID" required />
+          <button class="btn-primary" type="submit">Check Status</button>
+        </form>
+        <div id="trackResult" style="margin-top: 12px;"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="adminView" class="view">
+      <h2>Admin Control Center</h2>
+
+      <div id="adminLoginBox" class="card" style="max-width: 420px;">
+        <h3>Admin Sign In</h3>
+        <p class="prod-meta">Sign in with your authorized Firebase Admin email and password.</p>
+        <form id="adminLoginForm" class="form-grid">
+          <input id="adminEmailInput" type="email" placeholder="Admin email" required />
+          <input id="adminPasswordInput" type="password" placeholder="Password" required />
+          <button class="btn-primary" id="adminLoginBtn" type="submit">Unlock Admin Dashboard</button>
+        </form>
+        <div id="adminAuthStatus"></div>
+      </div>
+
+      <div id="adminDashboardPanel" style="display: none;">
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="list-item" style="border: none; padding: 0;">
+            <div>
+              <strong>Authenticated Admin</strong>
+              <div id="adminUserLabel" class="prod-meta"></div>
+            </div>
+            <button id="adminLogoutBtn" class="btn-danger" type="button">Lock / Sign Out</button>
+          </div>
+          <div id="adminActionMsg"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 14px;">
+          <h3>Seller Applications</h3>
+          <div id="adminSellersList"></div>
+        </div>
+
+        <div class="card" style="margin-bottom: 14px;">
+          <h3>Product Listings</h3>
+          <div id="adminListingsList"></div>
+        </div>
+
+        <div class="card">
+          <h3>Orders & Settlements (7% Commission / 93% Seller Payout)</h3>
+          <div id="adminOrdersList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- STICKY BOTTOM CHECKOUT BAR -->
+  <div class="checkout-bar">
+    <div class="checkout-inner">
+      <div>
+        <div id="cartCountLabel" class="cart-count">0 items</div>
+        <div id="cartTotalLabel" class="cart-total">ZMW 0.00</div>
+      </div>
+      <button id="openCheckoutBtn" class="checkout-btn" type="button">Checkout</button>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAILS MODAL -->
+  <div id="detailsModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Product Details</h3>
+        <button id="closeDetailsBtn" class="btn-outline" type="button">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- CART & CHECKOUT MODAL -->
+  <div id="checkoutModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Cart & Checkout</h3>
+        <button id="closeCheckoutBtn" class="btn-outline" type="button">✕</button>
+      </div>
+      <div id="cartItemsList"></div>
+      <form id="checkoutForm" class="form-grid" style="margin-top: 12px;">
+        <input id="buyerName" type="text" placeholder="Your Full Name" required />
+        <input id="buyerPhone" type="tel" placeholder="Mobile Money / Contact Phone (+260...)" required />
+        <input id="buyerAddress" type="text" placeholder="Delivery Area / City (e.g. Kabulonga, Lusaka)" required />
+        <select id="paymentMethod">
+          <option value="Airtel Money">Airtel Money (ZMW)</option>
+          <option value="MTN MoMo">MTN MoMo (ZMW)</option>
+          <option value="Zamtel Kwacha">Zamtel Kwacha (ZMW)</option>
+          <option value="Card">Debit / Credit Card (ZMW)</option>
+        </select>
+        <button class="btn-primary" type="submit">Place Order</button>
+      </form>
+      <div id="checkoutResult"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      getDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const COMMISSION_RATE = 0.07;
+    const SELLER_RATE = 0.93;
+    const FALLBACK_IMG = "https://placehold.co/600x360/cbd5e1/475569?text=ZedCart+Item";
+    const ADMIN_UID = "FQ5LkSEuORf3FybCjfQfHiCb72z1";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCoHDnF58mwBiBl-pg68y8uTMq47x-Z6ow",
+  authDomain: "zedcart-zm.firebaseapp.com",
+  projectId: "zedcart-zm",
+  storageBucket: "zedcart-zm.firebasestorage.app",
+  messagingSenderId: "700754944414",
+  appId: "1:700754944414:web:166f97c010c580cf56368f",
+  measurementId: "G-2WPGJQDBCQ",
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const listingsRef = collection(db, "listings");
+    const sellersRef = collection(db, "sellers");
+    const ordersRef = collection(db, "orders");
+
+    let allListings = [];
+    let selectedCategory = "All";
+    let searchQuery = "";
+    let cart = [];
+    let isAuthorizedAdmin = false;
+
+    // Navigation & drawer
+    const navDrawer = document.getElementById("navDrawer");
+    document.getElementById("menuToggleBtn").addEventListener("click", () => {
+      navDrawer.classList.toggle("open");
+    });
+
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const viewId = btn.getAttribute("data-view");
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        document.getElementById(viewId)?.classList.add("active");
+        document.querySelectorAll(".nav-pill").forEach((p) => {
+          p.classList.toggle("active", p.getAttribute("data-view") === viewId);
+        });
+        navDrawer.classList.remove("open");
+        if (viewId === "shopView") loadPublicListings();
+        if (viewId === "adminView" && isAuthorizedAdmin) loadAdminData();
+      });
+    });
+
+    // Search & Category filters
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderShopListings();
+    });
+
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".cat-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCategory = btn.getAttribute("data-cat");
+        renderShopListings();
+      });
+    });
+
+    async function loadPublicListings() {
+      const snap = await getDocs(listingsRef);
+      allListings = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }))
+        .filter((item) => item.approved === true);
+      renderShopListings();
+    }
+
+    function renderShopListings() {
+      const grid = document.getElementById("listingsGrid");
+      const countLabel = document.getElementById("itemCountLabel");
+
+      const filtered = allListings.filter((item) => {
+        const matchesCat = selectedCategory === "All" || (item.category || "General") === selectedCategory;
+        const haystack = `${item.title || ""} ${item.sellerName || ""} ${item.location || ""} ${item.category || ""}`.toLowerCase();
+        const matchesQuery = !searchQuery || haystack.includes(searchQuery);
+        return matchesCat && matchesQuery;
+      });
+
+      countLabel.textContent = `Showing ${filtered.length} item(s)`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card"><p class="prod-meta">No approved products match your filter.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item) => {
+        const price = Number(item.price || 0);
+        return `
+          <div class="card">
+            <img class="prod-img" src="${escapeAttr(item.imageUrl || FALLBACK_IMG)}" alt="${escapeAttr(item.title)}" onerror="this.src='${FALLBACK_IMG}'" />
+            <h4 class="prod-title">${escapeHtml(item.title)}</h4>
+            <div class="prod-price">ZMW ${price.toFixed(2)}</div>
+            <div class="prod-meta">${escapeHtml(item.condition || "New")} • ${escapeHtml(item.location || "Zambia")}</div>
+            <div class="prod-meta">Seller: ${escapeHtml(item.sellerName || item.sellerId || "ZedCart Seller")}</div>
+            <div class="card-actions">
+              <button class="btn-primary" type="button" onclick="window.addToCart('${item.id}')">Add</button>
+              <button class="btn-outline" type="button" onclick="window.openDetails('${item.id}')">Details</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Details Modal
+    const detailsModal = document.getElementById("detailsModal");
+    document.getElementById("closeDetailsBtn").addEventListener("click", () => detailsModal.classList.remove("open"));
+    window.openDetails = (id) => {
+      const item = allListings.find((x) => x.id === id);
+      if (!item) return;
+      const price = Number(item.price || 0);
+      document.getElementById("modalTitle").textContent = item.title;
+      document.getElementById("modalBody").innerHTML = `
+        <img class="prod-img" src="${escapeAttr(item.imageUrl || FALLBACK_IMG)}" alt="${escapeAttr(item.title)}" onerror="this.src='${FALLBACK_IMG}'" />
+        <p class="prod-price" style="margin-top:10px;">ZMW ${price.toFixed(2)}</p>
+        <p class="prod-meta">Category: ${escapeHtml(item.category || "General")} • ${escapeHtml(item.condition || "New")} • ${escapeHtml(item.location || "Zambia")}</p>
+        <p class="prod-meta">Seller: ${escapeHtml(item.sellerName || item.sellerId || "ZedCart Seller")}</p>
+        <p class="prod-meta">Settlement split: 7% platform fee (ZMW ${(price * COMMISSION_RATE).toFixed(2)}) / 93% seller payout (ZMW ${(price * SELLER_RATE).toFixed(2)})</p>
+        <div class="card-actions">
+          <button class="btn-primary" type="button" onclick="window.addToCart('${item.id}'); document.getElementById('detailsModal').classList.remove('open');">Add to Cart</button>
+        </div>
+      `;
+      detailsModal.classList.add("open");
+    };
+
+    // Cart & Checkout
+    window.addToCart = (id) => {
+      const item = allListings.find((x) => x.id === id);
+      if (!item) return;
+      const existing = cart.find((c) => c.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: item.id,
+          title: item.title,
+          price: Number(item.price || 0),
+          sellerId: item.sellerId || "",
+          sellerName: item.sellerName || "",
+          qty: 1
+        });
+      }
+      updateCartBar();
+    };
+
+    window.changeQty = (id, delta) => {
+      const idx = cart.findIndex((c) => c.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBar();
+      renderCartModal();
+    };
+
+    function updateCartBar() {
+      const count = cart.reduce((sum, item) => sum + item.qty, 0);
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      document.getElementById("cartCountLabel").textContent = `${count} ${count === 1 ? "item" : "items"}`;
+      document.getElementById("cartTotalLabel").textContent = `ZMW ${total.toFixed(2)}`;
+    }
+
+    const checkoutModal = document.getElementById("checkoutModal");
+    document.getElementById("openCheckoutBtn").addEventListener("click", () => {
+      document.getElementById("checkoutResult").innerHTML = "";
+      renderCartModal();
+      checkoutModal.classList.add("open");
+    });
+    document.getElementById("closeCheckoutBtn").addEventListener("click", () => checkoutModal.classList.remove("open"));
+
+    function renderCartModal() {
+      const el = document.getElementById("cartItemsList");
+      if (!cart.length) {
+        el.innerHTML = `<p class="prod-meta">Your cart is empty.</p>`;
+        return;
+      }
+      el.innerHTML = cart.map((c) => `
+        <div class="list-item">
+          <div>
+            <strong>${escapeHtml(c.title)}</strong>
+            <div class="prod-meta">ZMW ${(c.price * c.qty).toFixed(2)} (${c.qty} × ZMW ${c.price.toFixed(2)})</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn-outline" type="button" onclick="window.changeQty('${c.id}', -1)">-</button>
+            <span>${c.qty}</span>
+            <button class="btn-outline" type="button" onclick="window.changeQty('${c.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const resultEl = document.getElementById("checkoutResult");
+      if (!cart.length) {
+        resultEl.innerHTML = `<div class="err-msg">Add at least one item before checking out.</div>`;
+        return;
+      }
+
+      const totalAmount = Number(cart.reduce((sum, c) => sum + c.price * c.qty, 0).toFixed(2));
+      const commissionAmount = Number((totalAmount * COMMISSION_RATE).toFixed(2));
+      const sellerPayoutAmount = Number((totalAmount * SELLER_RATE).toFixed(2));
+
+      try {
+        const orderDoc = await addDoc(ordersRef, {
+          items: cart,
+          title: cart.map((c) => `${c.title} (x${c.qty})`).join(", "),
+          sellerId: cart[0]?.sellerId || "",
+          buyerName: document.getElementById("buyerName").value.trim(),
+          buyerPhone: document.getElementById("buyerPhone").value.trim(),
+          buyerAddress: document.getElementById("buyerAddress").value.trim(),
+          paymentMethod: document.getElementById("paymentMethod").value,
+          totalAmount,
+          commissionAmount,
+          sellerPayoutAmount,
+          status: "pending_verification",
+          createdAt: serverTimestamp()
+        });
+
+        cart = [];
+        updateCartBar();
+        renderCartModal();
+        e.target.reset();
+        resultEl.innerHTML = `
+          <div class="ok-msg">
+            Order placed! Save your Order ID: <code>${escapeHtml(orderDoc.id)}</code><br/>
+            Total: ZMW ${totalAmount.toFixed(2)} • Status: pending_verification
+          </div>
+        `;
+      } catch (err) {
+        resultEl.innerHTML = `<div class="err-msg">Checkout failed: ${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    // Track Order
+    document.getElementById("trackForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const orderId = document.getElementById("trackOrderId").value.trim();
+      const out = document.getElementById("trackResult");
+      try {
+        const snap = await getDoc(doc(db, "orders", orderId));
+        if (!snap.exists()) {
+          out.innerHTML = `<div class="err-msg">Order not found.</div>`;
+          return;
+        }
+        const o = snap.data();
+        out.innerHTML = `
+          <div class="card" style="background:var(--surface-2);">
+            <strong>Order ID:</strong> ${escapeHtml(snap.id)}<br/>
+            <strong>Items:</strong> ${escapeHtml(o.title || "")}<br/>
+            <strong>Total:</strong> ZMW ${Number(o.totalAmount || 0).toFixed(2)}<br/>
+            <strong>Status:</strong> <span class="badge ok">${escapeHtml(o.status || "pending_verification")}</span>
+          </div>
+        `;
+      } catch (err) {
+        out.innerHTML = `<div class="err-msg">${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    // Seller Application & Listing Submission
+    document.getElementById("sellerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("sellerStatus");
+      try {
+        const ref = await addDoc(sellersRef, {
+          name: document.getElementById("sellerName").value.trim(),
+          phone: document.getElementById("sellerPhone").value.trim(),
+          city: document.getElementById("sellerCity").value.trim(),
+          approved: false,
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        statusEl.className = "ok-msg";
+        statusEl.textContent = `Submitted! Your Seller ID is: ${ref.id}`;
+      } catch (err) {
+        statusEl.className = "err-msg";
+        statusEl.textContent = err.message;
+      }
+    });
+
+    const prodImageUrlInput = document.getElementById("prodImageUrl");
+    const imagePreviewBox = document.getElementById("imagePreviewBox");
+    const prodImagePreview = document.getElementById("prodImagePreview");
+
+    function refreshImagePreview() {
+      const url = prodImageUrlInput.value.trim();
+      if (!url.startsWith("https://")) {
+        imagePreviewBox.style.display = "none";
+        prodImagePreview.removeAttribute("src");
+        return;
+      }
+      imagePreviewBox.style.display = "block";
+      prodImagePreview.src = url;
+    }
+
+    prodImageUrlInput.addEventListener("input", refreshImagePreview);
+    prodImagePreview.addEventListener("error", () => {
+      prodImagePreview.src = FALLBACK_IMG;
+    });
+
+    document.getElementById("listingForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("listingStatus");
+      const imageUrl = prodImageUrlInput.value.trim();
+      if (!imageUrl.startsWith("https://")) {
+        statusEl.className = "err-msg";
+        statusEl.textContent = "Please use a valid https:// image URL.";
+        return;
+      }
+
+      try {
+        await addDoc(listingsRef, {
+          sellerId: document.getElementById("prodSellerId").value.trim(),
+          sellerName: document.getElementById("prodSellerName").value.trim(),
+          title: document.getElementById("prodTitle").value.trim(),
+          category: document.getElementById("prodCategory").value,
+          condition: document.getElementById("prodCondition").value,
+          location: document.getElementById("prodLocation").value.trim() || "Zambia",
+          price: Number(document.getElementById("prodPrice").value),
+          imageUrl,
+          approved: false,
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        refreshImagePreview();
+        statusEl.className = "ok-msg";
+        statusEl.textContent = "Listing submitted for Admin approval.";
+      } catch (err) {
+        statusEl.className = "err-msg";
+        statusEl.textContent = err.message;
+      }
+    });
+
+    // Admin Auth
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const adminLoginBox = document.getElementById("adminLoginBox");
+    const adminDashboardPanel = document.getElementById("adminDashboardPanel");
+    const adminAuthStatus = document.getElementById("adminAuthStatus");
+    const adminUserLabel = document.getElementById("adminUserLabel");
+    const adminActionMsg = document.getElementById("adminActionMsg");
+
+    adminLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminAuthStatus.className = "ok-msg";
+      adminAuthStatus.textContent = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("adminEmailInput").value.trim(),
+          document.getElementById("adminPasswordInput").value
+        );
+        document.getElementById("adminPasswordInput").value = "";
+        adminAuthStatus.textContent = "";
+      } catch (err) {
+        adminAuthStatus.className = "err-msg";
+        adminAuthStatus.textContent = `Sign-in failed: ${err.message}`;
+      }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      isAuthorizedAdmin = Boolean(user && user.uid === ADMIN_UID);
+      adminLoginBox.style.display = isAuthorizedAdmin ? "none" : "block";
+      adminDashboardPanel.style.display = isAuthorizedAdmin ? "block" : "none";
+
+      if (isAuthorizedAdmin) {
+        adminUserLabel.textContent = `${user.email} (${user.uid})`;
+        await loadAdminData();
+      } else {
+        adminUserLabel.textContent = "";
+        if (user) {
+          adminAuthStatus.className = "err-msg";
+          adminAuthStatus.textContent = "Signed-in account does not match Admin UID.";
+        }
+      }
+    });
+
+    async function loadAdminData() {
+      if (!isAuthorizedAdmin) return;
+      const [sellersSnap, listingsSnap, ordersSnap] = await Promise.all([
+        getDocs(sellersRef),
+        getDocs(listingsRef),
+        getDocs(ordersRef)
+      ]);
+
+      document.getElementById("adminSellersList").innerHTML = sellersSnap.docs.map((d) => {
+        const s = d.data();
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(s.name)}</strong> (${escapeHtml(s.city || "")}) • ${escapeHtml(s.phone || "")}
+              <div class="prod-meta">ID: ${d.id}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="badge ${s.approved ? "ok" : "pending"}">${s.approved ? "Approved" : "Pending"}</span>
+              ${!s.approved ? `<button class="btn-primary" type="button" onclick="window.approveSeller('${d.id}')">Approve</button>` : ""}
+              <button class="btn-danger" type="button" onclick="window.deleteDocItem('sellers', '${d.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<p class="prod-meta">No sellers yet.</p>`;
+
+      document.getElementById("adminListingsList").innerHTML = listingsSnap.docs.map((d) => {
+        const l = d.data();
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(l.title)}</strong> — ZMW ${Number(l.price || 0).toFixed(2)}
+              <div class="prod-meta">${escapeHtml(l.category || "General")} • Seller: ${escapeHtml(l.sellerName || l.sellerId || "")}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="badge ${l.approved ? "ok" : "pending"}">${l.approved ? "Approved" : "Pending"}</span>
+              ${!l.approved ? `<button class="btn-primary" type="button" onclick="window.approveListing('${d.id}')">Approve</button>` : ""}
+              <button class="btn-danger" type="button" onclick="window.deleteDocItem('listings', '${d.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<p class="prod-meta">No listings yet.</p>`;
+
+      document.getElementById("adminOrdersList").innerHTML = ordersSnap.docs.map((d) => {
+        const o = d.data();
+        const total = Number(o.totalAmount || 0);
+        const comm = Number(o.commissionAmount ?? total * COMMISSION_RATE);
+        const payout = Number(o.sellerPayoutAmount ?? total * SELLER_RATE);
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${escapeHtml(o.title)}</strong> • Total: ZMW ${total.toFixed(2)}
+              <div class="prod-meta">7% Fee: ZMW ${comm.toFixed(2)} | 93% Payout: ZMW ${payout.toFixed(2)} | Buyer: ${escapeHtml(o.buyerPhone || "")} (${escapeHtml(o.paymentMethod || "")})</div>
+              <div class="prod-meta">Order ID: ${d.id}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="badge ok">${escapeHtml(o.status || "pending_verification")}</span>
+              <button class="btn-warn" type="button" onclick="window.setOrderStatus('${d.id}', 'payment_confirmed')">Confirm Payment</button>
+              <button class="btn-outline" type="button" onclick="window.setOrderStatus('${d.id}', 'dispatched')">Dispatched</button>
+              <button class="btn-primary" type="button" onclick="window.setOrderStatus('${d.id}', 'paid')">Mark Paid</button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<p class="prod-meta">No orders yet.</p>`;
+    }
+
+    window.approveSeller = async (id) => {
+      await updateDoc(doc(db, "sellers", id), { approved: true });
+      adminActionMsg.className = "ok-msg";
+      adminActionMsg.textContent = "Seller approved.";
+      await loadAdminData();
+    };
+
+    window.approveListing = async (id) => {
+      await updateDoc(doc(db, "listings", id), { approved: true });
+      adminActionMsg.className = "ok-msg";
+      adminActionMsg.textContent = "Listing approved.";
+      await loadAdminData();
+      await loadPublicListings();
+    };
+
+    window.deleteDocItem = async (colName, id) => {
+      await deleteDoc(doc(db, colName, id));
+      adminActionMsg.className = "ok-msg";
+      adminActionMsg.textContent = `Deleted ${colName} record.`;
+      await loadAdminData();
+      await loadPublicListings();
+    };
+
+    window.setOrderStatus = async (id, status) => {
+      await updateDoc(doc(db, "orders", id), { status });
+      adminActionMsg.className = "ok-msg";
+      adminActionMsg.textContent = `Order updated to ${status}.`;
+      await loadAdminData();
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    loadPublicListings();
+    updateCartBar();
+  </script>
+</body>
+</html>
+
+    
+
+
+
+  
+      
+

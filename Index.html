@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0a5c49" />
+<title>ZedCart — Buy and sell in Zambia</title>
+<style>
+:root{
+  --bg:#f3f6f4;--card:#fff;--ink:#0f211b;--muted:#5a6b64;--line:#e2e9e5;
+  --brand:#0a5c49;--brand-h:#084a3b;--brand-s:#e3f3ed;--gold:#f4b400;--gold-ink:#241b00;
+  --red:#c62828;--amber:#fff3cd;--amber-ink:#7a5a00;--shadow:0 1px 2px rgba(15,33,27,.06),0 6px 20px rgba(15,33,27,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0a110f;--card:#121c18;--ink:#e8f1ed;--muted:#92a49c;--line:#22342d;--brand:#20a07f;--brand-h:#2bb892;--brand-s:#11312a;--amber:#392f0e;--amber-ink:#f3d675;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3)}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding-bottom:96px;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.2}
+h2,h3{margin:0 0 10px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 16px 0}
+.top{max-width:1100px;margin:0 auto;display:flex;align-items:center}
+.logo{margin:0;display:flex;align-items:center;gap:10px;font-size:1.25rem;font-weight:800}
+.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--brand),#12906f);color:#fff;display:grid;place-items:center;font-weight:800;position:relative}
+.mark::after{content:"";position:absolute;right:-3px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--gold);border:2px solid var(--card)}
+.logo small{display:block;font-size:.72rem;font-weight:500;color:var(--muted);letter-spacing:0}
+nav{max-width:1100px;margin:8px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 12px;font-weight:600;font-size:.92rem;color:var(--muted)}
+.tab[aria-current=page]{color:var(--brand);border-bottom-color:var(--brand)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.view{display:none}.view.on{display:block}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:12px;transition:transform .12s,background .15s,box-shadow .15s}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{background:var(--brand);color:#fff;border:0;padding:12px 16px}
+.btn:hover:not(:disabled){background:var(--brand-h)}
+.btn.gold{background:var(--gold);color:var(--gold-ink)}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:#b45309}.btn.bad{background:var(--red)}
+.btn.sm{padding:7px 11px;font-size:.82rem;border-radius:9px}
+a.btn{text-decoration:none;display:inline-block;text-align:center}
+input,select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+label{display:block;font-size:.84rem;font-weight:600;margin:0 0 5px;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:14px}
+
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:22px 20px;color:#fff;background:radial-gradient(circle at 90% 10%,rgba(244,180,0,.35),transparent 45%),linear-gradient(135deg,#083f33,#0a5c49 55%,#12906f);margin-bottom:16px}
+.hero h2{font-size:1.65rem;margin:0 0 6px;max-width:16em}
+.hero p{margin:0 0 14px;opacity:.9;max-width:30em}
+.trust{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:14px 0 0;padding:0}
+.trust li{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);padding:4px 11px;border-radius:999px;font-size:.78rem;font-weight:600}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{padding-left:42px;border-radius:999px;box-shadow:var(--shadow)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 15px;border-radius:999px;font-size:.86rem}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.fbox{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.fbox summary{padding:12px 0;font-weight:600;cursor:pointer;color:var(--ink)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:14px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 10px}
+.sec-h h2{margin:0;font-size:1.2rem}
+.count{color:var(--muted);font-size:.88rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.grid.shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:640px){.grid.shop{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+.card.empty{grid-column:1/-1;text-align:center;padding:30px 16px}
+.prod{padding:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+@media (hover:hover){.prod:hover{transform:translateY(-3px)}}
+.prod .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;flex:1}
+.imgwrap{position:relative;cursor:pointer;background:var(--line)}
+.imgwrap img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.heart{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#445;font-size:1.05rem;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.heart[aria-pressed=true]{color:var(--red)}
+.tag{position:absolute;left:8px;top:8px;background:var(--gold);color:var(--gold-ink);font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:999px}
+.price{font-size:1.08rem;font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums}
+.title{font-weight:600;font-size:.94rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.meta{font-size:.8rem;color:var(--muted)}
+.prod .btn{margin-top:8px;padding:10px;font-size:.88rem;width:100%}
+.row{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.row .btn{flex:1}
+.ok{color:var(--brand);font-weight:600;margin-top:8px}
+.err{color:var(--red);font-weight:600;margin-top:8px}
+
+.how{margin-top:22px}
+.how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.how-grid div{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.how-grid b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand-s);color:var(--brand);display:grid;place-items:center}
+.how-grid span{font-size:.9rem}
+
+.item{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:700;background:var(--line);color:var(--ink)}
+.badge.ok{background:var(--brand-s);color:var(--brand);margin:0}.badge.wait{background:var(--amber);color:var(--amber-ink)}
+.steps{display:flex;gap:4px;margin:14px 0}
+.steps span{flex:1;text-align:center;font-size:.7rem;font-weight:600;padding:8px 2px;border-radius:8px;background:var(--line);color:var(--muted)}
+.steps span.done{background:var(--brand);color:#fff}
+.terms{font-size:.88rem;background:var(--brand-s);border-radius:12px;padding:12px 14px}
+.terms summary{font-weight:700;cursor:pointer}.terms ul{margin:8px 0 0;padding-left:18px}.terms li{margin-bottom:4px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink)}.agree input{width:auto;margin-top:4px}
+.warnbox{background:var(--amber);color:var(--amber-ink);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:600}
+
+.bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:25;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.bar>div{max-width:1076px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.bar strong{font-size:.9rem}
+.bar .price{font-size:1.05rem}
+.bar .btn{background:var(--gold);color:var(--gold-ink);padding:12px 22px;border-radius:13px}
+.modal{display:none;position:fixed;inset:0;z-index:40;background:rgba(5,12,9,.6);padding:16px;overflow-y:auto}
+.modal.on{display:flex;align-items:center;justify-content:center}
+.box{background:var(--card);border-radius:20px;max-width:480px;width:100%;padding:20px;max-height:100%;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+@media (max-width:600px){.modal.on{align-items:flex-end;padding:0}.box{max-width:none;border-radius:22px 22px 0 0;max-height:92%}}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mh h3{margin:0}
+.skel{aspect-ratio:3/4;border-radius:16px;background:linear-gradient(90deg,var(--line),var(--card),var(--line));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* ---- motion ---- */
+.hero>*{position:relative;z-index:1}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.hero::before{width:240px;height:240px;right:-70px;top:-90px;background:radial-gradient(circle,rgba(244,180,0,.4),transparent 65%);animation:float 9s ease-in-out infinite alternate}
+.hero::after{width:260px;height:260px;left:-90px;bottom:-120px;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 65%);animation:float 12s ease-in-out infinite alternate-reverse}
+@keyframes float{to{transform:translate(-26px,22px) scale(1.12)}}
+.hero{animation:heroIn .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes heroIn{from{opacity:0;transform:translateY(14px)}}
+.hero p{margin-bottom:8px}
+.stat{font-size:.86rem;opacity:.92;margin:0 0 14px}
+.stat b{font-size:1.15rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.rot{display:inline-block;color:var(--gold)}
+.rot.swap{animation:rotIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rotIn{from{opacity:0;transform:translateY(55%)}}
+.btn.gold{position:relative;overflow:hidden}
+.btn.gold::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:sheen 3.8s ease-in-out infinite}
+@keyframes sheen{60%,100%{transform:translateX(120%)}}
+.view.on{animation:viewIn .35s ease}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}}
+.anim .prod:not(.in){opacity:0;transform:translateY(20px) scale(.97)}
+.anim .prod{transition:opacity .5s ease var(--d,0ms),transform .5s cubic-bezier(.2,.8,.2,1) var(--d,0ms),box-shadow .15s}
+.heart.pop{animation:pop .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{40%{transform:scale(1.4)}}
+.bar.bump{animation:bump .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes bump{35%{transform:scale(1.04) translateY(-4px)}}
+.modal.on{animation:fade .2s ease}
+.modal.on .box{animation:sheet .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes fade{from{opacity:0}}
+@keyframes sheet{from{transform:translateY(46px);opacity:0}}
+.tag{animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 class="logo"><span class="mark" aria-hidden="true">Z</span><span>ZedCart<small>Buy and sell in Zambia</small></span></h1>
+  </div>
+  <nav id="tabs" aria-label="Main">
+    <button class="tab" data-view="shop" aria-current="page" type="button">Shop</button>
+    <button class="tab" data-view="saved" type="button">Saved</button>
+    <button class="tab" data-view="sell" type="button">My shop</button>
+    <button class="tab" data-view="track" type="button">Track order</button>
+    <button class="tab" data-view="admin" type="button">Admin</button>
+  </nav>
+</header>
+
+<main>
+  <div id="setupWarn" class="warnbox" hidden>Firebase is not set up yet. Open index.html, find FIREBASE SETTINGS and paste your config there.</div>
+
+  <section id="shop" class="view on">
+    <div class="hero">
+      <h2 aria-label="Buy and sell across Zambia">Buy and sell <span class="rot" id="rot" aria-hidden="true">phones</span><br>across Zambia</h2>
+      <p>Shop from local sellers. Pay by Mobile Money or cash on delivery.</p>
+      <p class="stat"><b id="heroN">0</b> products live now</p>
+      <button class="btn gold" data-view="sell" type="button">Start selling</button>
+      <ul class="trust"><li>Mobile Money</li><li>Cash on delivery</li><li>Approved sellers</li></ul>
+    </div>
+    <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search products, shops or towns" aria-label="Search" /></div>
+    <div class="chips" id="cats" role="group" aria-label="Categories"></div>
+    <details class="fbox"><summary>Sort and filter</summary><div class="filters">
+      <div><label for="sort">Sort by</label>
+        <select id="sort">
+          <option value="new">Newest</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+        </select></div>
+      <div><label for="town">Town</label>
+        <select id="town"><option value="">All towns</option></select></div>
+      <div><label for="minP">Min price (ZMW)</label><input id="minP" type="number" min="0" inputmode="numeric" /></div>
+      <div><label for="maxP">Max price (ZMW)</label><input id="maxP" type="number" min="0" inputmode="numeric" /></div>
+    </div>
+    </details>
+    <div class="sec-h"><h2>Latest products</h2><div id="count" class="count" aria-live="polite">Loading...</div></div>
+    <div id="grid" class="grid shop"></div>
+    <div class="how">
+      <h3>How ordering works</h3>
+      <div class="how-grid">
+        <div><b>1</b><span>Add items to your cart</span></div>
+        <div><b>2</b><span>Checkout with your details</span></div>
+        <div><b>3</b><span>We confirm payment and delivery</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="saved" class="view">
+    <h2>Saved items</h2>
+    <div id="savedGrid" class="grid shop"></div>
+  </section>
+
+  <section id="sell" class="view">
+    <div id="sAuth" class="grid">
+      <div class="card">
+        <h3>Seller sign in</h3>
+        <form id="sInForm" class="stack">
+          <div><label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="username" required /></div>
+          <div><label for="siPass">Password</label><input id="siPass" type="password" autocomplete="current-password" required /></div>
+          <button class="btn" type="submit">Sign in</button>
+        </form>
+        <div id="siMsg" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <h3>Start selling</h3>
+        <p class="meta">Create an account. We approve your shop before you can add products.</p>
+        <form id="sUpForm" class="stack">
+          <div><label for="suName">Shop name</label><input id="suName" required /></div>
+          <div><label for="suPhone">Phone (+260...)</label><input id="suPhone" type="tel" required /></div>
+          <div><label for="suCity">Town</label><input id="suCity" placeholder="Lusaka, Kitwe, Ndola..." required /></div>
+          <div><label for="suEmail">Email</label><input id="suEmail" type="email" autocomplete="username" required /></div>
+          <div><label for="suPass">Password (6 or more characters)</label><input id="suPass" type="password" minlength="6" autocomplete="new-password" required /></div>
+          <details class="terms"><summary>Read the seller terms</summary><ul>
+            <li><strong>Commission:</strong> ZedCart keeps 7% of the item price on every completed order. You receive 93%.</li>
+            <li><strong>Payout:</strong> we pay you by Mobile Money within 3 working days after the buyer has received the order.</li>
+            <li><strong>Sending orders:</strong> send each order within 2 days after payment is confirmed, then tap "Mark on the way".</li>
+            <li><strong>Honest listings:</strong> use your own real photos, an accurate price and correct stock. No stolen, fake, illegal or unsafe goods.</li>
+            <li><strong>Problems:</strong> if an item is not as described, the buyer may return it and the order may be refunded. The 7% is not charged on refunded orders.</li>
+            <li><strong>Removal:</strong> we may remove listings or close accounts that break these terms.</li>
+          </ul></details>
+          <label class="agree"><input type="checkbox" id="suAgree" required /> I have read and agree to the seller terms, including the 7% commission.</label>
+          <button class="btn" type="submit">Create seller account</button>
+        </form>
+        <div id="suMsg" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div id="sDash" hidden>
+      <div class="card" style="margin-bottom:14px">
+        <div class="item" style="border:0;padding:0">
+          <div><strong id="sdName"></strong><div class="meta" id="sdState"></div></div>
+          <button class="btn line sm" id="sOut" type="button">Sign out</button>
+        </div>
+        <div id="sdMsg" aria-live="polite"></div>
+      </div>
+      <div class="grid">
+        <div class="card" id="sAddCard" hidden>
+          <h3>Add a product</h3>
+          <form id="listForm" class="stack">
+            <div><label for="lTitle">Product name</label><input id="lTitle" required maxlength="80" /></div>
+            <div><label for="lCat">Category</label><select id="lCat"></select></div>
+            <div><label for="lCond">Condition</label>
+              <select id="lCond"><option>New</option><option>Used - Like New</option><option>Refurbished</option></select></div>
+            <div><label for="lTown">Town</label><input id="lTown" required /></div>
+            <div><label for="lPrice">Price (ZMW)</label><input id="lPrice" type="number" min="1" step="0.01" inputmode="decimal" required /></div>
+            <div class="meta" id="lCut"></div>
+            <div><label for="lStock">How many in stock</label><input id="lStock" type="number" min="1" value="1" inputmode="numeric" required /></div>
+            <div><label for="lWa">WhatsApp number (optional)</label><input id="lWa" type="tel" placeholder="2609XXXXXXXX" /></div>
+            <div><label for="lPhoto">Photo</label><input id="lPhoto" type="file" accept="image/*" required /></div>
+            <img id="lPrev" alt="Photo preview" style="display:none;width:100%;aspect-ratio:5/3;object-fit:cover;border-radius:8px" />
+            <button class="btn" type="submit">Send for approval</button>
+          </form>
+          <div id="listMsg" aria-live="polite"></div>
+        </div>
+        <div class="card"><h3>My products</h3><div id="sProds"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>My orders</h3><div id="sOrders"></div></div>
+    </div>
+  </section>
+
+  <section id="track" class="view">
+    <div class="card" style="max-width:520px">
+      <h3>Track your order</h3>
+      <form id="trackForm" class="stack">
+        <div><label for="tId">Order ID</label><input id="tId" required /></div>
+        <button class="btn" type="submit">Check status</button>
+      </form>
+      <div id="trackOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="admin" class="view">
+    <div id="loginBox" class="card" style="max-width:420px">
+      <h3>Admin sign in</h3>
+      <form id="loginForm" class="stack">
+        <div><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="username" required /></div>
+        <div><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" required /></div>
+        <button class="btn" id="loginBtn" type="submit">Sign in</button>
+      </form>
+      <div id="loginMsg" aria-live="polite"></div>
+    </div>
+    <div id="panel" hidden>
+      <div class="card" style="margin-bottom:14px">
+        <div class="item" style="border:0;padding:0">
+          <div><strong>Signed in</strong><div class="meta" id="aWho"></div></div>
+          <button class="btn bad sm" id="logoutBtn" type="button">Sign out</button>
+        </div>
+        <div id="aMsg" aria-live="polite"></div>
+      </div>
+      <div class="card" style="margin-bottom:14px"><h3 id="hSellers">Sellers</h3><div id="aSellers"></div></div>
+      <div class="card" style="margin-bottom:14px"><h3 id="hListings">Products</h3><div id="aListings"></div></div>
+      <div class="card"><h3 id="hOrders">Orders (7% fee, 93% to seller)</h3><div id="aOrders"></div></div>
+    </div>
+  </section>
+</main>
+
+<div class="bar"><div>
+  <div><strong id="cCount">0 items</strong><div class="price" id="cTotal">ZMW 0.00</div></div>
+  <button class="btn" id="openCart" type="button">Checkout</button>
+</div></div>
+
+<div id="detailModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="box"><div class="mh"><h3 id="dTitle">Product</h3><button class="btn line sm" data-close type="button" aria-label="Close">✕</button></div><div id="dBody"></div></div>
+</div>
+<div id="cartModal" class="modal" role="dialog" aria-modal="true" aria-label="Cart">
+  <div class="box"><div class="mh"><h3>Your cart</h3><button class="btn line sm" data-close type="button" aria-label="Close">✕</button></div>
+    <div id="cartList"></div>
+    <form id="cartForm" class="stack" style="margin-top:12px">
+      <div><label for="bName">Your name</label><input id="bName" required /></div>
+      <div><label for="bPhone">Phone (+260...)</label><input id="bPhone" type="tel" required /></div>
+      <div><label for="bEmail">Email (for your payment receipt)</label><input id="bEmail" type="email" required /></div>
+      <div><label for="bAddr">Delivery area and town</label><input id="bAddr" placeholder="Kabulonga, Lusaka" required /></div>
+      <div><label for="bPay">How you will pay</label>
+        <select id="bPay"></select></div>
+      <button class="btn" type="submit">Place order</button>
+    </form>
+    <div id="cartMsg" aria-live="polite"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, setDoc, getDocs, getDoc, updateDoc, deleteDoc, doc, serverTimestamp, query, where, limit }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+/* ===== FIREBASE SETTINGS: paste your own values from Firebase, Project settings, Config ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCoHDnF58mwBiBl-pg68y8uTMq47x-Z6ow",
+  authDomain: "zedcart-zm.firebaseapp.com",
+  projectId: "zedcart-zm",
+  storageBucket: "zedcart-zm.firebasestorage.app",
+  messagingSenderId: "700754944414",
+  appId: "1:700754944414:web:166f97c010c580cf56368f",
+  measurementId: "G-2WPGJQDBCQ"
+};
+// Flutterwave PUBLIC key (starts with FLWPUBK). Leave empty to turn online payment off.
+const FLW_PUBLIC_KEY = "";
+const ADMIN_UID = "FQ5LkSEuORf3FybCjfQfHiCb72z1";
+/* ===== END SETTINGS ===== */
+
+const FEE = 0.07, PAYOUT = 0.93, MAX_LISTINGS = 100, TERMS_VERSION = "2026-11";
+const CATS = ["Electronics","Phones & Accessories","Fashion","Home & Living","Vehicles & Parts","Food & Farm","General"];
+const FALLBACK = "https://placehold.co/600x360/dcefe8/0b5d4b?text=ZedCart";
+const STEPS = ["pending_verification","payment_confirmed","dispatched","paid"];
+const STEP_LABEL = {pending_verification:"Received",payment_confirmed:"Payment OK",dispatched:"On the way",paid:"Done"};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const money = (n) => "ZMW " + Number(n || 0).toFixed(2);
+const SITE = location.origin + location.pathname;
+const wa = (phone, text) => {
+  let d = String(phone || "").replace(/\D/g, ""); if (d.startsWith("0")) d = "260" + d.slice(1);
+  return d.length >= 9 ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : "";
+};
+const waBtn = (phone, text, label) => { const h = wa(phone, text); return h ? `<a class="btn line sm" href="${esc(h)}" target="_blank" rel="noopener noreferrer">${label}</a>` : ""; };
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(el, to) {
+  if (calm || to < 1) { el.textContent = to; return; }
+  const t0 = performance.now(), d = 900;
+  const f = (t) => { const k = Math.min(1, (t - t0) / d); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function reveal(root) {
+  const els = [...root.querySelectorAll(".prod")];
+  if (calm || !("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("in")); return; }
+  document.documentElement.classList.add("anim");
+  const io = new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { rootMargin: "0px 0px -6% 0px" });
+  els.forEach((e, i) => { e.style.setProperty("--d", (i % 6) * 60 + "ms"); io.observe(e); });
+  setTimeout(() => els.forEach((e) => e.classList.add("in")), 2500);
+}
+function bump() { const b = document.querySelector(".bar"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+function fly(btn) {
+  const img = btn.closest(".prod")?.querySelector("img");
+  if (calm || !img) return bump();
+  const r = img.getBoundingClientRect(), to = $("openCart").getBoundingClientRect(), c = img.cloneNode();
+  c.removeAttribute("loading"); c.removeAttribute("id");
+  Object.assign(c.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", objectFit: "cover", borderRadius: "16px", zIndex: 60, pointerEvents: "none", margin: 0 });
+  document.body.appendChild(c);
+  const dx = to.left + to.width / 2 - (r.left + r.width / 2), dy = to.top + to.height / 2 - (r.top + r.height / 2);
+  c.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.08)`, opacity: .4 }], { duration: 650, easing: "cubic-bezier(.5,0,.75,0)" }).onfinish = () => { c.remove(); bump(); };
+}
+function confetti() {
+  if (calm) return;
+  const cols = ["#f4b400", "#20a07f", "#ffffff", "#e85d3f", "#4aa3ff"], w = innerWidth, h = innerHeight;
+  for (let i = 0; i < 46; i++) {
+    const p = document.createElement("i"), z = 6 + Math.random() * 7, x = (Math.random() - .5) * w * .9, y = -(120 + Math.random() * 220);
+    Object.assign(p.style, { position: "fixed", left: w / 2 + "px", top: h * .45 + "px", width: z + "px", height: z * (Math.random() > .5 ? 1 : .5) + "px", background: cols[i % cols.length], borderRadius: Math.random() > .5 ? "50%" : "2px", zIndex: 70, pointerEvents: "none" });
+    document.body.appendChild(p);
+    p.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: `translate(${x * .6}px,${y}px) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: .35 }, { transform: `translate(${x}px,${y + h * .7}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 1400 + Math.random() * 700, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => p.remove();
+  }
+}
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const say = (el, text, bad) => { el.className = bad ? "err" : "ok"; el.textContent = text; };
+function nice(err) {
+  const c = (err && err.code) || "";
+  if (c.includes("permission")) return "You are not allowed to do that.";
+  if (c.includes("unavailable") || c.includes("network")) return "No internet. Check your connection and try again.";
+  if (c.includes("api-key")) return "The Firebase key in this site is wrong. Paste the real config.";
+  if (c.includes("invalid-credential") || c.includes("wrong-password") || c.includes("user-not-found")) return "Wrong email or password.";
+  if (c.includes("too-many")) return "Too many tries. Wait a few minutes.";
+  return (err && err.message) || "Something went wrong. Try again.";
+}
+async function busy(btn, text, fn) {
+  if (!btn || btn.disabled) return;
+  const old = btn.textContent; btn.disabled = true; btn.textContent = text;
+  try { await fn(); } finally { btn.disabled = false; btn.textContent = old; }
+}
+
+const configured = !firebaseConfig.apiKey.startsWith("PASTE") && !firebaseConfig.appId.startsWith("PASTE");
+if (!configured) $("setupWarn").hidden = false;
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app), auth = getAuth(app);
+const listingsRef = collection(db, "listings"), sellersRef = collection(db, "sellers"), ordersRef = collection(db, "orders");
+
+let listings = [], cat = "All", term = "", cart = read("zc_cart", []), saved = read("zc_saved", []), isAdmin = false;
+
+/* ---------- tabs ---------- */
+function show(view) {
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === view));
+  document.querySelectorAll(".tab").forEach((t) => t.toggleAttribute("aria-current", t.dataset.view === view));
+  document.querySelectorAll(".tab").forEach((t) => { if (t.dataset.view === view) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
+  if (view === "shop") loadListings();
+  if (view === "saved") renderSaved();
+  if (view === "admin" && isAdmin) loadAdmin();
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- shop ---------- */
+$("cats").innerHTML = ["All", ...CATS].map((c, i) => `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join("");
+$("lCat").innerHTML = CATS.map((c) => `<option>${esc(c)}</option>`).join("");
+
+async function loadListings() {
+  if (!listings.length) $("grid").innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  try {
+    const snap = await getDocs(query(listingsRef, where("approved", "==", true), limit(MAX_LISTINGS)));
+    listings = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    countUp($("heroN"), listings.length);
+    const towns = [...new Set(listings.map((l) => (l.location || "").trim()).filter(Boolean))].sort();
+    const cur = $("town").value;
+    $("town").innerHTML = '<option value="">All towns</option>' + towns.map((t) => `<option>${esc(t)}</option>`).join("");
+    $("town").value = towns.includes(cur) ? cur : "";
+    render();
+  } catch (e) {
+    $("count").textContent = "";
+    $("grid").innerHTML = `<div class="card empty"><p class="err" style="margin-top:0">Could not load products. ${esc(nice(e))}</p><button class="btn" data-act="retry" type="button">Try again</button></div>`;
+  }
+}
+
+function filtered() {
+  const min = parseFloat($("minP").value), max = parseFloat($("maxP").value), town = $("town").value;
+  let out = listings.filter((l) => {
+    const text = `${l.title} ${l.sellerName} ${l.location} ${l.category}`.toLowerCase();
+    return (cat === "All" || (l.category || "General") === cat)
+      && (!term || text.includes(term))
+      && (!town || l.location === town)
+      && (isNaN(min) || Number(l.price) >= min)
+      && (isNaN(max) || Number(l.price) <= max);
+  });
+  const s = $("sort").value;
+  if (s === "low") out.sort((a, b) => a.price - b.price);
+  else if (s === "high") out.sort((a, b) => b.price - a.price);
+  else out.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  return out;
+}
+
+function cardHtml(l) {
+  const out = Number(l.stock) === 0;
+  const low = Number(l.stock) > 0 && Number(l.stock) <= 3;
+  const on = saved.includes(l.id), id = esc(l.id);
+  return `<article class="card prod">
+    <div class="imgwrap" data-act="more" data-id="${id}">
+      <img src="${esc(l.imageUrl || FALLBACK)}" alt="${esc(l.title)}" loading="lazy" decoding="async" width="600" height="600" onerror="this.onerror=null;this.src='${FALLBACK}'" />
+      ${out ? '<span class="tag">Sold out</span>' : low ? `<span class="tag">Only ${Number(l.stock)} left</span>` : ""}
+      <button class="heart" type="button" data-act="save" data-id="${id}" aria-pressed="${on}" aria-label="${on ? "Remove from saved" : "Save item"}">${on ? "♥" : "♡"}</button>
+    </div>
+    <div class="body">
+      <div class="price">${money(l.price)}</div>
+      <div class="title" data-act="more" data-id="${id}">${esc(l.title)}</div>
+      <div class="meta">${esc(l.condition || "New")} • ${esc(l.location || "Zambia")}</div>
+      <div class="meta">${esc(l.sellerName || "ZedCart seller")}</div>
+      <button class="btn" type="button" data-act="add" data-id="${id}" ${out ? "disabled" : ""}>${out ? "Sold out" : "Add to cart"}</button>
+    </div></article>`;
+}
+
+function render() {
+  const list = filtered();
+  $("count").textContent = `${list.length} item${list.length === 1 ? "" : "s"}`;
+  $("grid").innerHTML = list.length ? list.map(cardHtml).join("") : '<div class="card empty"><p class="meta">Nothing matches. Clear a filter or search for something else.</p></div>';
+  reveal($("grid"));
+}
+
+function renderSaved() {
+  const list = listings.filter((l) => saved.includes(l.id));
+  $("savedGrid").innerHTML = list.length ? list.map(cardHtml).join("") : '<div class="card empty"><p class="meta">Nothing saved yet. Tap the heart on a product to keep it here.</p></div>';
+  reveal($("savedGrid"));
+}
+
+$("q").addEventListener("input", debounce((e) => { term = e.target.value.trim().toLowerCase(); render(); }, 200));
+["sort", "town"].forEach((id) => $(id).addEventListener("change", render));
+["minP", "maxP"].forEach((id) => $(id).addEventListener("input", debounce(render, 250)));
+$("cats").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  cat = b.dataset.cat;
+  document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+  render();
+});
+
+/* ---------- details ---------- */
+function openDetails(id) {
+  const l = listings.find((x) => x.id === id); if (!l) return;
+  const wa = String(l.whatsapp || "").replace(/\D/g, "");
+  const msg = encodeURIComponent(`Hello, I saw "${l.title}" on ZedCart. Is it still available?`);
+  $("dTitle").textContent = l.title;
+  $("dBody").innerHTML = `
+    <img src="${esc(l.imageUrl || FALLBACK)}" alt="${esc(l.title)}" width="600" height="360" style="width:100%;aspect-ratio:5/3;object-fit:cover;border-radius:10px" onerror="this.onerror=null;this.src='${FALLBACK}'" />
+    <p class="price">${money(l.price)}</p>
+    <p class="meta">${esc(l.category || "General")} • ${esc(l.condition || "New")} • ${esc(l.location || "Zambia")}</p>
+    <p class="meta">Sold by ${esc(l.sellerName || "ZedCart seller")} • ${Number(l.stock) > 0 ? Number(l.stock) + " in stock" : "Sold out"}</p>
+    <div class="row">
+      <button class="btn" type="button" data-act="add-close" data-id="${esc(l.id)}" ${Number(l.stock) === 0 ? "disabled" : ""}>Add to cart</button>
+      ${wa.length >= 9 ? `<a class="btn line" style="text-align:center;text-decoration:none;padding:10px 14px;border-radius:8px;border:1px solid var(--line);color:var(--ink);font-weight:600" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>` : ""}
+    </div>`;
+  $("detailModal").classList.add("on");
+}
+
+/* ---------- cart ---------- */
+function stockOf(id) { const l = listings.find((x) => x.id === id); return l && l.stock != null ? Number(l.stock) : 99; }
+function addToCart(id) {
+  const l = listings.find((x) => x.id === id); if (!l) return;
+  const c = cart.find((x) => x.id === id);
+  if (c) { if (c.qty < stockOf(id)) c.qty++; }
+  else cart.push({ id: l.id, title: l.title, price: Number(l.price), sellerId: l.sellerId || "", sellerName: l.sellerName || "", qty: 1 });
+  cartBar();
+}
+function cartBar() {
+  const n = cart.reduce((s, c) => s + c.qty, 0), t = cart.reduce((s, c) => s + c.qty * c.price, 0);
+  $("cCount").textContent = `${n} item${n === 1 ? "" : "s"}`;
+  $("cTotal").textContent = money(t);
+  write("zc_cart", cart);
+}
+function cartList() {
+  $("cartList").innerHTML = cart.length ? cart.map((c) => `
+    <div class="item"><div><strong>${esc(c.title)}</strong><div class="meta">${money(c.price * c.qty)} (${c.qty} × ${money(c.price)})</div></div>
+    <div class="acts"><button class="btn line sm" type="button" data-act="minus" data-id="${esc(c.id)}" aria-label="One less">−</button><span>${c.qty}</span>
+    <button class="btn line sm" type="button" data-act="plus" data-id="${esc(c.id)}" aria-label="One more">+</button></div></div>`).join("")
+    : '<p class="meta">Your cart is empty. Add something from the shop.</p>';
+}
+function qty(id, d) {
+  const i = cart.findIndex((c) => c.id === id); if (i < 0) return;
+  const next = cart[i].qty + d;
+  if (next > stockOf(id)) return;
+  cart[i].qty = next; if (next <= 0) cart.splice(i, 1);
+  cartBar(); cartList();
+}
+$("openCart").addEventListener("click", () => { $("cartMsg").textContent = ""; cartList(); $("cartModal").classList.add("on"); });
+
+// One order per seller so each seller is paid the right amount
+$("bPay").innerHTML = (FLW_PUBLIC_KEY ? ["Pay online now", "Cash on delivery"] : ["Airtel Money", "MTN MoMo", "Zamtel Kwacha", "Card", "Cash on delivery"]).map((o) => `<option>${o}</option>`).join("");
+function loadFlw() {
+  return new Promise((ok, no) => {
+    if (window.FlutterwaveCheckout) return ok();
+    const sc = document.createElement("script"); sc.src = "https://checkout.flutterwave.com/v3.js";
+    sc.onload = ok; sc.onerror = () => no(new Error("Could not open the payment window."));
+    document.head.appendChild(sc);
+  });
+}
+async function payOnline(ref, amount, b, email) {
+  await loadFlw();
+  window.FlutterwaveCheckout({
+    public_key: FLW_PUBLIC_KEY, tx_ref: ref, amount, currency: "ZMW", payment_options: "mobilemoneyzambia,card",
+    customer: { email, phone_number: b.buyerPhone, name: b.buyerName },
+    customizations: { title: "ZedCart", description: "Order payment" },
+    callback: () => { $("cartMsg").className = "ok"; $("cartMsg").textContent = "Payment sent. We confirm your order as soon as it shows on our side. Track it with your Order ID."; },
+    onclose: () => {}
+  });
+}
+$("cartForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!cart.length) return say($("cartMsg"), "Add an item first.", true);
+  await busy(e.target.querySelector("button[type=submit]"), "Placing order...", async () => {
+    const email = $("bEmail").value.trim();
+    const buyer = { buyerName: $("bName").value.trim(), buyerPhone: $("bPhone").value.trim(), buyerAddress: $("bAddr").value.trim(), paymentMethod: $("bPay").value };
+    const online = FLW_PUBLIC_KEY && buyer.paymentMethod === "Pay online now";
+    const ref = "ZC" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const groups = new Map();
+    cart.forEach((c) => { const k = c.sellerId || "none"; groups.set(k, [...(groups.get(k) || []), c]); });
+    let made;
+    try {
+      made = await Promise.all([...groups].map(async ([sid, items]) => {
+        const total = Number(items.reduce((s, c) => s + c.price * c.qty, 0).toFixed(2));
+        const r = await addDoc(ordersRef, {
+          items, title: items.map((c) => `${c.title} (x${c.qty})`).join(", "), sellerId: sid === "none" ? "" : sid, ...buyer, buyerEmail: email, paymentRef: ref,
+          totalAmount: total, commissionAmount: Number((total * FEE).toFixed(2)), sellerPayoutAmount: Number((total * PAYOUT).toFixed(2)),
+          status: "pending_verification", createdAt: serverTimestamp()
+        });
+        return { id: r.id, total };
+      }));
+    } catch (err) { return say($("cartMsg"), "Order failed. " + nice(err), true); }
+    const grand = made.reduce((s, m) => s + m.total, 0);
+    cart = []; cartBar(); cartList(); e.target.reset();
+    $("cartMsg").className = "";
+    $("cartMsg").innerHTML = `<div class="ok">Order placed. Save your Order ID${made.length > 1 ? "s" : ""}:<br>${made.map((m) => `<code>${esc(m.id)}</code>`).join("<br>")}<br>Total: ${money(grand)}</div>`;
+    confetti();
+    if (online) { try { await payOnline(ref, Number(grand.toFixed(2)), buyer, email); } catch (err) { say($("cartMsg"), "Order saved, but " + nice(err) + " We will contact you to pay.", true); } }
+  });
+});
+
+/* ---------- track ---------- */
+$("trackForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const id = $("tId").value.trim().replace(/\//g, ""), out = $("trackOut");
+  await busy(e.target.querySelector("button[type=submit]"), "Checking...", async () => {
+    try {
+      const s = await getDoc(doc(db, "orders", id));
+      if (!s.exists()) return say(out, "No order with that ID. Check it and try again.", true);
+      const o = s.data(), at = Math.max(0, STEPS.indexOf(o.status));
+      out.className = "";
+      out.innerHTML = `<div style="margin-top:12px"><strong>${esc(o.title)}</strong><div class="meta">${money(o.totalAmount)}</div>
+        <div class="steps">${STEPS.map((k, i) => `<span class="${i <= at ? "done" : ""}">${STEP_LABEL[k]}</span>`).join("")}</div></div>`;
+    } catch (err) { say(out, nice(err), true); }
+  });
+});
+
+/* ---------- seller account ---------- */
+let me = null, photoData = "";
+function shrink(file, max = 640, q = 0.7) {
+  return new Promise((ok, no) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", q));
+    };
+    img.onerror = () => no(new Error("Could not read that photo. Try another one."));
+    img.src = url;
+  });
+}
+$("lPhoto").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; photoData = ""; $("lPrev").style.display = "none"; if (!f) return;
+  try {
+    photoData = await shrink(f);
+    if (photoData.length > 190000) { photoData = await shrink(f, 480, 0.6); }
+    $("lPrev").src = photoData; $("lPrev").style.display = "block";
+  } catch (err) { say($("listMsg"), err.message, true); }
+});
+$("sInForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await busy(e.target.querySelector("button[type=submit]"), "Signing in...", async () => {
+    try { await signInWithEmailAndPassword(auth, $("siEmail").value.trim(), $("siPass").value); $("siPass").value = ""; $("siMsg").textContent = ""; }
+    catch (err) { say($("siMsg"), nice(err), true); }
+  });
+});
+$("sUpForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!$("suAgree").checked) return say($("suMsg"), "Tick the box to agree to the seller terms.", true);
+  await busy(e.target.querySelector("button[type=submit]"), "Creating...", async () => {
+    try {
+      const c = await createUserWithEmailAndPassword(auth, $("suEmail").value.trim(), $("suPass").value);
+      await setDoc(doc(db, "sellers", c.user.uid), { name: $("suName").value.trim(), phone: $("suPhone").value.trim(), city: $("suCity").value.trim(), email: c.user.email, approved: false, agreedTerms: true, termsVersion: TERMS_VERSION, termsAt: serverTimestamp(), createdAt: serverTimestamp() });
+      e.target.reset();
+    } catch (err) {
+      const m = (err.code || "").includes("email-already") ? "That email already has an account. Sign in instead." : nice(err);
+      say($("suMsg"), m, true);
+    }
+  });
+});
+$("lPrice").addEventListener("input", () => { const v = Number($("lPrice").value); $("lCut").textContent = v >= 1 ? `ZedCart fee (7%): ${money(v * FEE)}. You receive ${money(v * PAYOUT)}.` : ""; });
+$("sOut").addEventListener("click", () => signOut(auth).catch((e) => say($("sdMsg"), nice(e), true)));
+
+async function loadSeller(u) {
+  const s = await getDoc(doc(db, "sellers", u.uid));
+  me = s.exists() ? s.data() : null;
+  $("sdName").textContent = me ? me.name : u.email;
+  $("sdState").innerHTML = !me ? "No shop profile on this account." : me.approved ? '<span class="badge ok">Approved</span>' : '<span class="badge wait">Waiting for approval</span> You can add products once we approve your shop.';
+  $("sAddCard").hidden = !(me && me.approved);
+  if (me && !$("lTown").value) $("lTown").value = me.city || "";
+  await loadMine(u);
+}
+async function loadMine(u) {
+  try {
+    const [p, o] = await Promise.all([
+      getDocs(query(listingsRef, where("sellerId", "==", u.uid))),
+      getDocs(query(ordersRef, where("sellerId", "==", u.uid)))
+    ]);
+    $("sProds").innerHTML = p.docs.map((d) => { const x = d.data(), id = esc(d.id); return `
+      <div class="item"><div><strong>${esc(x.title)}</strong>
+        <div class="meta"><span class="badge ${x.approved ? "ok" : "wait"}">${x.approved ? "Showing" : "Waiting"}</span></div></div>
+        <div class="acts">
+          <input id="pp_${id}" type="number" min="1" step="0.01" value="${Number(x.price)}" style="width:92px" aria-label="Price" />
+          <input id="ps_${id}" type="number" min="0" value="${Number(x.stock ?? 0)}" style="width:70px" aria-label="Stock" />
+          <button class="btn sm" data-act="s-save" data-id="${id}" type="button">Save</button>
+          <button class="btn bad sm" data-act="s-del" data-id="${id}" type="button">Delete</button>
+        </div></div>`; }).join("") || '<p class="meta">No products yet.</p>';
+    $("sOrders").innerHTML = o.docs.map((d) => { const x = d.data(), id = esc(d.id); return `
+      <div class="item"><div><strong>${esc(x.title)}</strong>
+        <div class="meta">You get ${money(x.sellerPayoutAmount)} • ${esc(x.buyerName)} ${esc(x.buyerPhone)}</div>
+        <div class="meta">${esc(x.buyerAddress)}</div></div>
+        <div class="acts"><span class="badge ok">${esc(STEP_LABEL[x.status] || x.status)}</span>
+        ${waBtn(x.buyerPhone, `Hello ${x.buyerName}, this is ${me ? me.name : "your seller"} about your ZedCart order: ${x.title}.`, "WhatsApp buyer")}${x.status === "payment_confirmed" ? `<button class="btn sm" data-act="s-disp" data-id="${id}" type="button">Mark on the way</button>` : ""}</div></div>`; }).join("") || '<p class="meta">No orders yet.</p>';
+  } catch (e) { say($("sdMsg"), "Could not load your shop. " + nice(e), true); }
+}
+async function sellerDo(btn, work, done) {
+  await busy(btn, "...", async () => {
+    try { await work(); say($("sdMsg"), done); await loadMine(auth.currentUser); loadListings(); }
+    catch (e) { say($("sdMsg"), nice(e), true); }
+  });
+}
+$("listForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const u = auth.currentUser, price = Number($("lPrice").value), stock = parseInt($("lStock").value, 10);
+  if (!u || !me || !me.approved) return say($("listMsg"), "Your shop is not approved yet.", true);
+  if (!photoData) return say($("listMsg"), "Add a photo of the product.", true);
+  if (!(price >= 1) || !(stock >= 1)) return say($("listMsg"), "Enter a valid price and stock.", true);
+  await busy(e.target.querySelector("button[type=submit]"), "Sending...", async () => {
+    try {
+      await addDoc(listingsRef, {
+        sellerId: u.uid, sellerName: me.name, title: $("lTitle").value.trim(), category: $("lCat").value, condition: $("lCond").value,
+        location: $("lTown").value.trim() || "Zambia", price, stock, whatsapp: $("lWa").value.trim(), imageUrl: photoData, approved: false, createdAt: serverTimestamp()
+      });
+      e.target.reset(); photoData = ""; $("lPrev").style.display = "none"; $("lTown").value = me.city || "";
+      say($("listMsg"), "Product sent. It shows in the shop after we approve it.");
+      loadMine(u);
+    } catch (err) { say($("listMsg"), nice(err), true); }
+  });
+});
+
+/* ---------- admin ---------- */
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await busy($("loginBtn"), "Signing in...", async () => {
+    try { await signInWithEmailAndPassword(auth, $("aEmail").value.trim(), $("aPass").value); $("aPass").value = ""; $("loginMsg").textContent = ""; }
+    catch (err) { say($("loginMsg"), nice(err), true); }
+  });
+});
+$("logoutBtn").addEventListener("click", () => signOut(auth).catch((e) => say($("aMsg"), nice(e), true)));
+onAuthStateChanged(auth, (u) => {
+  isAdmin = !!(u && u.uid === ADMIN_UID);
+  $("loginBox").hidden = isAdmin; $("panel").hidden = !isAdmin;
+  if (isAdmin) { $("aWho").textContent = u.email; loadAdmin(); }
+  else if (u) say($("loginMsg"), "This is a seller account, not the admin account.", true);
+  const seller = !!u && !isAdmin;
+  $("sAuth").hidden = seller; $("sDash").hidden = !seller;
+  if (seller) loadSeller(u).catch((e) => say($("sdMsg"), nice(e), true));
+});
+
+async function loadAdmin() {
+  if (!isAdmin) return;
+  let s, l, o;
+  try { [s, l, o] = await Promise.all([getDocs(sellersRef), getDocs(listingsRef), getDocs(ordersRef)]); }
+  catch (e) { return say($("aMsg"), "Could not load. " + nice(e), true); }
+  const phones = Object.fromEntries(s.docs.map((d) => [d.id, d.data().phone]));
+  const pend = (x) => x.docs.filter((d) => !d.data().approved).length;
+  $("hSellers").textContent = `Sellers (${pend(s)} waiting)`;
+  $("hListings").textContent = `Products (${pend(l)} waiting)`;
+  $("hOrders").textContent = `Orders (${o.size}) — 7% fee, 93% to seller`;
+  $("aSellers").innerHTML = s.docs.map((d) => { const x = d.data(); return `
+    <div class="item"><div><strong>${esc(x.name)}</strong> • ${esc(x.city)} • ${esc(x.phone)}<div class="meta">ID: ${esc(d.id)}</div><div class="meta">${x.agreedTerms ? "Agreed to terms " + esc(x.termsVersion || "") : "No terms on file"}</div></div>
+    <div class="acts"><span class="badge ${x.approved ? "ok" : "wait"}">${x.approved ? "Approved" : "Waiting"}</span>
+    ${x.approved ? "" : `<button class="btn sm" data-act="ap-seller" data-id="${esc(d.id)}" type="button">Approve</button>`}
+    ${waBtn(x.phone, `Hello ${x.name}, your ZedCart shop is approved. Open ${SITE}, tap My shop, sign in and add your first product.`, "WhatsApp")}
+    <button class="btn bad sm" data-act="del" data-col="sellers" data-id="${esc(d.id)}" type="button">Delete</button></div></div>`; }).join("") || '<p class="meta">No sellers yet.</p>';
+  $("aListings").innerHTML = l.docs.map((d) => { const x = d.data(); return `
+    <div class="item"><div><strong>${esc(x.title)}</strong> — ${money(x.price)} • stock ${esc(x.stock ?? "?")}<div class="meta">${esc(x.sellerName)} • ${esc(x.location)}</div></div>
+    <div class="acts"><span class="badge ${x.approved ? "ok" : "wait"}">${x.approved ? "Approved" : "Waiting"}</span>
+    ${x.approved ? "" : `<button class="btn sm" data-act="ap-list" data-id="${esc(d.id)}" type="button">Approve</button>`}
+    <button class="btn bad sm" data-act="del" data-col="listings" data-id="${esc(d.id)}" type="button">Delete</button></div></div>`; }).join("") || '<p class="meta">No products yet.</p>';
+  $("aOrders").innerHTML = o.docs.map((d) => { const x = d.data(); return `
+    <div class="item"><div><strong>${esc(x.title)}</strong> • ${money(x.totalAmount)}
+    <div class="meta">Fee ${money(x.commissionAmount)} | Seller ${money(x.sellerPayoutAmount)} | ${esc(x.buyerName)} ${esc(x.buyerPhone)} (${esc(x.paymentMethod)})</div>
+    <div class="meta">${esc(x.buyerAddress)} • ID: ${esc(d.id)}</div></div>
+    <div class="acts"><span class="badge ok">${esc(STEP_LABEL[x.status] || x.status)}</span>
+    ${waBtn(x.buyerPhone, `Hello ${x.buyerName}, your ZedCart order is now: ${STEP_LABEL[x.status] || x.status}. Total ${money(x.totalAmount)}. Order ID: ${d.id}. Track it at ${SITE}`, "Tell buyer")}${waBtn(phones[x.sellerId], `Hello, you have a new ZedCart order: ${x.title}. Buyer: ${x.buyerName} ${x.buyerPhone}. Sign in on My shop to see it.`, "Tell seller")}${STEPS.slice(1).map((k) => `<button class="btn ${k === "paid" ? "" : "line"} sm" data-act="status" data-st="${k}" data-id="${esc(d.id)}" type="button">${STEP_LABEL[k]}</button>`).join("")}</div></div>`; }).join("") || '<p class="meta">No orders yet.</p>';
+}
+async function adminDo(btn, work, done, refreshShop) {
+  await busy(btn, "...", async () => {
+    try { await work(); say($("aMsg"), done); await loadAdmin(); if (refreshShop) await loadListings(); }
+    catch (e) { say($("aMsg"), nice(e), true); }
+  });
+}
+
+/* ---------- one click handler ---------- */
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  if (t.matches(".modal")) t.classList.remove("on");
+  if (t.closest("[data-close]")) document.querySelectorAll(".modal").forEach((m) => m.classList.remove("on"));
+  const tab = t.closest("[data-view]"); if (tab) return show(tab.dataset.view);
+  const b = t.closest("[data-act]"); if (!b) return;
+  const id = b.dataset.id;
+  switch (b.dataset.act) {
+    case "retry": loadListings(); break;
+    case "add": addToCart(id); fly(b); break;
+    case "add-close": addToCart(id); $("detailModal").classList.remove("on"); setTimeout(bump, 250); break;
+    case "more": openDetails(id); break;
+    case "minus": qty(id, -1); break;
+    case "plus": qty(id, 1); break;
+    case "save": {
+      saved = saved.includes(id) ? saved.filter((x) => x !== id) : [...saved, id]; write("zc_saved", saved);
+      const on = saved.includes(id);
+      document.querySelectorAll(`.heart[data-id="${id}"]`).forEach((h) => {
+        h.setAttribute("aria-pressed", String(on)); h.textContent = on ? "♥" : "♡";
+        h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop");
+      });
+      if ($("saved").classList.contains("on") && !on) renderSaved();
+      break;
+    }
+    case "s-save": {
+      const pr = Number($("pp_" + id).value), st = parseInt($("ps_" + id).value, 10);
+      if (!(pr >= 1) || !(st >= 0)) return say($("sdMsg"), "Enter a valid price and stock.", true);
+      sellerDo(b, () => updateDoc(doc(db, "listings", id), { price: pr, stock: st }), "Saved."); break;
+    }
+    case "s-del": if (confirm("Delete this product?")) sellerDo(b, () => deleteDoc(doc(db, "listings", id)), "Deleted."); break;
+    case "s-disp": sellerDo(b, () => updateDoc(doc(db, "orders", id), { status: "dispatched" }), "Marked on the way."); break;
+    case "ap-seller": adminDo(b, () => updateDoc(doc(db, "sellers", id), { approved: true }), "Seller approved."); break;
+    case "ap-list": adminDo(b, () => updateDoc(doc(db, "listings", id), { approved: true }), "Product approved.", true); break;
+    case "status": adminDo(b, () => updateDoc(doc(db, "orders", id), { status: b.dataset.st }), "Order updated."); break;
+    case "del": {
+      const col = b.dataset.col;
+      if ((col !== "sellers" && col !== "listings") || !confirm("Delete this? You cannot undo it.")) return;
+      adminDo(b, () => deleteDoc(doc(db, col, id)), "Deleted.", true); break;
+    }
+  }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".modal").forEach((m) => m.classList.remove("on")); });
+
+const words = ["phones", "fashion", "home goods", "gadgets", "anything"]; let wi = 0;
+if (!calm) setInterval(() => { const r = $("rot"); if (!r) return; wi = (wi + 1) % words.length; r.textContent = words[wi]; r.classList.remove("swap"); void r.offsetWidth; r.classList.add("swap"); }, 2600);
+cartBar();
+loadListings();
+</script>
+</body>
+</html>

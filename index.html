@@ -69,7 +69,7 @@ label{display:block;font-size:.85rem;font-weight:600;margin:0 0 4px}
 .steps span{flex:1;text-align:center;font-size:.72rem;padding:6px 2px;border-radius:6px;background:var(--line);color:var(--muted)}
 .steps span.done{background:var(--green);color:#fff}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}
-.bar div{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.bar>div{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
 .bar .btn{background:var(--gold);color:#201a00;padding:10px 20px}
 .modal{display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);padding:16px;overflow-y:auto}
 .modal.on{display:flex;align-items:center;justify-content:center}
@@ -269,7 +269,7 @@ const firebaseConfig = {
 };
 // Flutterwave PUBLIC key (starts with FLWPUBK). Leave empty to turn online payment off.
 const FLW_PUBLIC_KEY = "";
-const ADMIN_UID = "FQ5LkSEu0Rf3FybCjfQfHiCb72z1";
+const ADMIN_UID = "FQ5LkSEuORf3FybCjfQfHiCb72z1";
 /* ===== END SETTINGS ===== */
 
 const FEE = 0.07, PAYOUT = 0.93, MAX_LISTINGS = 100;
